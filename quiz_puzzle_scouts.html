@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חשיפת המדריכים | אחוות הצופים</title>
+<style>
+:root{--green:#45df79;--bg:#07120b;--panel:#102419;--line:#2c6842}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px 40px;background:radial-gradient(ellipse at top,#19452a,#07120b 65%);color:#f3fff5;font-family:Arial,sans-serif}
+main{max-width:760px;margin:auto}
+header{text-align:center;margin:8px 0 18px}
+.kicker{color:var(--green);font-size:12px;font-weight:bold;letter-spacing:3px}
+h1{font-size:clamp(28px,7vw,42px);margin:9px 0}
+header p{color:#c4d9ca;line-height:1.5;margin:0}
+.card{background:#0d2015;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 15px 45px #0006}
+.stats{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:#cfe4d4;margin-bottom:13px}
+.stats b{color:var(--green)}
+#puzzle{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;aspect-ratio:4/3;background:#020803;padding:5px;border-radius:12px;overflow:hidden}
+.piece{position:relative;min-width:0;background-size:400% 300%;background-repeat:no-repeat;border:1px solid #4e805c;border-radius:5px;overflow:hidden}
+.piece.locked:after{content:attr(data-num);position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(145deg,#14291b,#07110a);color:#76a987;font-size:clamp(18px,4vw,28px);font-weight:bold;border:1px dashed #477353}
+#questionBox{margin-top:16px;padding:17px;background:#142d1d;border:1px solid #315e3e;border-radius:15px}
+.small{font-size:12px;color:#9fbea8;font-weight:bold;letter-spacing:1px}
+#question{font-size:21px;line-height:1.4;margin:9px 0 15px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.answer{padding:13px 10px;border-radius:11px;border:1px solid #487354;background:#0a1a10;color:#f3fff5;font-size:16px;font-weight:bold;cursor:pointer;min-height:52px}
+.answer:active{transform:scale(.98)}
+.answer:disabled{opacity:.65;cursor:default}
+#feedback{min-height:26px;margin:12px 2px 0;font-weight:bold;line-height:1.4}
+.good{color:#5cf08b}.bad{color:#ffbf7b}
+#next{display:none;margin-top:10px;background:var(--green);color:#06200d;border:0;border-radius:999px;padding:12px 20px;font-weight:bold;font-size:16px;cursor:pointer}
+#done{display:none;text-align:center;margin-top:16px;padding:20px;background:#143d24;border:1px solid var(--green);border-radius:16px}
+#done h2{color:var(--green);margin:0 0 10px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.pair{background:#07150c;border:1px solid #4a9a60;border-radius:11px;padding:13px 5px;font-weight:bold;font-size:18px}
+.note{font-size:12px;color:#a9c4b0;text-align:center;line-height:1.5;margin:12px 3px 0}
+@media(max-width:430px){body{padding:14px 9px 30px}.card{padding:10px}#questionBox{padding:13px}#question{font-size:19px}.answer{font-size:14px;padding:11px 6px}.pair{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">BNEI NACHSHON • SECRET REVEAL</div>
+ <h1>🧩 מפצחים את זהות המדריכים</h1>
+ <p>ענו נכון על השאלות על המדריכים, ובכל תשובה נכונה ייחשף עוד חלק מהפאזל.</p>
+</header>
+<section class="card">
+ <div class="stats"><span>שאלה <b id="qnum">1</b> מתוך <b>12</b></span><span>חלקים שנחשפו: <b id="revealed">0/12</b></span></div>
+ <div id="puzzle" aria-label="פאזל חשיפה עם 12 חלקים"></div>
+ <div id="questionBox">
+  <div class="small" id="category">תיק חקירה 01</div>
+  <div id="question">טוען שאלה...</div>
+  <div class="answers" id="answers"></div>
+  <div id="feedback" aria-live="polite"></div>
+  <button id="next">לשאלה הבאה ←</button>
+ </div>
+ <div id="done">
+  <h2>כל החלקים נחשפו! 🔓</h2>
+  <p>הצלחתם לפצח את התעלומה. אלה זוגות המדריכים שלכם:</p>
+  <div class="pairs">
+   <div class="pair">עלמה וליאם</div>
+   <div class="pair">נועה ועדי</div>
+   <div class="pair">נעה ויואב</div>
+   <div class="pair">שמידט ומעיין</div>
+  </div>
+  <p style="margin-top:16px;font-weight:bold">נתראה באחווה 💚</p>
+ </div>
+</section>
+<p class="note">אפשר להקרין את המשחק על מסך או לפתוח אותו בטלפון. תשובה שגויה לא מורידה חלקים — פשוט מנסים שוב.</p>
+</main>
+<script>
+const questions=[
+ {cat:"עלמה וליאם",q:"איזו חיית מחמד יש לליאם?",a:["כלב","חתול","ארנב","תוכי"],c:0},
+ {cat:"עלמה וליאם",q:"איזה צבע עיניים יש לעלמה?",a:["חומות","כחולות","ירוקות","שחורות"],c:2},
+ {cat:"עלמה וליאם",q:"כמה אחיות יש לעלמה?",a:["אחת","שתיים","שלוש","ארבע"],c:1},
+ {cat:"נועה ועדי",q:"איזו חיית מחמד יש לנועה?",a:["כלב","חתול","ארנב","דג"],c:1},
+ {cat:"נועה ועדי",q:"מה המזל של נועה?",a:["אריה","דגים","מאזניים","דלי"],c:3},
+ {cat:"נועה ועדי",q:"איך קוראים לכלבה של עדי?",a:["לולה","טופי","מיקה","נלה"],c:1},
+ {cat:"נעה ויואב",q:"באיזו כיתה נעה?",a:["ט׳","י׳","י״א","י״ב"],c:1},
+ {cat:"נעה ויואב",q:"כמה אחים יש ליואב?",a:["אח אחד","שני אחים","שלושה אחים","אין לו אחים"],c:1},
+ {cat:"נעה ויואב",q:"איזו חיית מחמד יש ליואב?",a:["כלב","חתול","ארנב","אין לו חיית מחמד"],c:0},
+ {cat:"שמידט ומעיין",q:"כמה חתולים יש למעיין?",a:["חתול אחד","שני חתולים","שלושה חתולים","ארבעה חתולים"],c:1},
+ {cat:"שמידט ומעיין",q:"איזו קבוצה שמידט אוהד?",a:["ברצלונה","מכבי חיפה","ריאל מדריד","מנצ׳סטר סיטי"],c:2},
+ {cat:"שמידט ומעיין",q:"באיזו כיתה מעיין?",a:["ח׳","ט׳","י׳","י״א"],c:1}
+];
+const names=["עלמה וליאם","נועה ועדי","נעה ויואב","שמידט ומעיין"];
+function makePoster(){
+ const c=document.createElement('canvas');c.width=1200;c.height=900;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1200,900);g.addColorStop(0,'#06140b');g.addColorStop(.5,'#1a512e');g.addColorStop(1,'#07140b');x.fillStyle=g;x.fillRect(0,0,1200,900);
+ x.strokeStyle='rgba(120,235,150,.13)';x.lineWidth=2;
+ for(let i=0;i<1200;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,900);x.stroke()}
+ for(let i=0;i<900;i+=50){x.beginPath();x.moveTo(0,i);x.lineTo(1200,i);x.stroke()}
+ x.textAlign='center';x.direction='rtl';x.fillStyle='#56ed89';x.font='bold 45px Arial';x.fillText('אחוות הצופים • החשיפה הגדולה',600,100);
+ x.fillStyle='#fff';x.font='bold 82px Arial';x.fillText('אלה המדריכים שלכם!',600,235);
+ names.forEach((n,i)=>{const y=365+i*125;x.fillStyle='#08190e';x.fillRect(180,y-68,840,92);x.strokeStyle='#56ed89';x.lineWidth=4;x.strokeRect(180,y-68,840,92);x.fillStyle='#fff';x.font='bold 62px Arial';x.fillText(n,600,y-4)});
+ x.fillStyle='#c2e8cb';x.font='bold 27px Arial';x.fillText('איזה כיף שהמסע המשותף מתחיל עכשיו 💚',600,865);
+ return c.toDataURL();
+}
+const poster=makePoster(),puzzle=document.getElementById('puzzle');
+let index=0,unlocked=0,answered=false;
+for(let i=0;i<12;i++){const el=document.createElement('div');el.className='piece locked';el.dataset.num='?';el.style.backgroundImage=`url("${poster}")`;el.style.backgroundPosition=`${(i%4)*100/3}% ${Math.floor(i/4)*50}%`;puzzle.appendChild(el)}
+function show(){
+ const item=questions[index];document.getElementById('qnum').textContent=index+1;document.getElementById('category').textContent='תיק חקירה • '+item.cat;document.getElementById('question').textContent=item.q;
+ const box=document.getElementById('answers');box.innerHTML='';document.getElementById('feedback').textContent='';document.getElementById('feedback').className='';document.getElementById('next').style.display='none';answered=false;
+ item.a.forEach((answer,i)=>{const b=document.createElement('button');b.className='answer';b.textContent=answer;b.onclick=()=>choose(i);box.appendChild(b)});
+}
+function choose(choice){
+ if(answered)return;
+ const item=questions[index],buttons=[...document.querySelectorAll('.answer')];
+ if(choice===item.c){
+  answered=true;buttons.forEach(b=>b.disabled=true);
+  const tile=puzzle.children[unlocked];tile.classList.remove('locked');tile.dataset.num='';
+  unlocked++;document.getElementById('revealed').textContent=unlocked+'/12';
+  document.getElementById('feedback').textContent='נכון! נחשף עוד חלק מהפאזל 🎉';document.getElementById('feedback').className='good';
+  document.getElementById('next').style.display='inline-block';
+  if(index===questions.length-1)document.getElementById('next').textContent='לחשיפת המדריכים ←';
+ }else{
+  document.getElementById('feedback').textContent='לא הפעם… נסו שוב!';document.getElementById('feedback').className='bad';
+ }
+}
+document.getElementById('next').onclick=()=>{
+ if(index<questions.length-1){index++;show()}
+ else{document.getElementById('questionBox').style.display='none';document.getElementById('done').style.display='block';document.getElementById('done').scrollIntoView({behavior:'smooth',block:'center'})}
+};
+show();
+</script>
+</body>
+</html>
